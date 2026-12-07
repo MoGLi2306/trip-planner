@@ -1,5 +1,7 @@
 # מסלול — trip planner PWA
 
+Live: https://mogli2306.github.io/trip-planner/
+
 A Hebrew, right-to-left trip planner for the phone home screen. Built because the existing planner shows everything as a plain list, with no colors in the calendar and inaccurate place pins.
 
 **Screens** (dark and light theme, inspired by Yarigo: night-blue + cyan):
