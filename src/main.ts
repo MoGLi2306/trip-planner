@@ -1,0 +1,115 @@
+/**
+ * App entry: a hash router (#/home, #/today, #/calendar, #/map, #/trip) that renders
+ * the current view into <main>, re-rendering when the trip changes.
+ * An invite link (#join=<code>) joins a shared trip: see src/sync.
+ */
+import './styles/app.css';
+import { registerSW } from 'virtual:pwa-register';
+import { loadActiveTrip, state, subscribe } from './app/state';
+import { initSync, joinFromInvite } from './sync/manager';
+import { requestPersistence } from './data/store';
+import { $, esc, runLeave, toast } from './ui/dom';
+import { initTheme } from './ui/theme';
+import { renderHome } from './views/home';
+import { renderToday } from './views/today';
+import { renderCalendar } from './views/calendar';
+import { renderTrip } from './views/trip';
+import { syncStatusText } from './views/share';
+
+type Route = 'home' | 'today' | 'calendar' | 'map' | 'trip';
+const ROUTES: Route[] = ['home', 'today', 'calendar', 'map', 'trip'];
+
+function currentRoute(): Route {
+  const r = location.hash.replace(/^#\/?/, '').split(/[?#=]/)[0] as Route;
+  return ROUTES.includes(r) ? r : 'home';
+}
+
+/** What a full render depends on. Sync status alone must not re-render:
+ *  that would wipe what the user is typing and rebuild the map every minute. */
+let rendered = '';
+let renderedTrip: unknown = null;
+let view0: Route | null = null;
+
+function onStateChange(): void {
+  if (state.trip !== renderedTrip || `${currentRoute()}|${state.share?.role ?? '-'}` !== rendered) render();
+  else updateSyncBadge();
+}
+
+function updateSyncBadge(): void {
+  const badge = $('#sync-badge');
+  badge.hidden = !state.share;
+  badge.textContent = state.sync.busy ? '⏳' : state.sync.error ? '⚠️' : '☁️';
+  badge.title = state.sync.error ?? '';
+  const line = document.querySelector('#share-status');
+  if (line) line.innerHTML = syncStatusText();
+}
+
+function render(): void {
+  const route = currentRoute();
+  const trip = state.trip;
+  renderedTrip = trip;
+  rendered = `${route}|${state.share?.role ?? '-'}`;
+  updateSyncBadge();
+  document.querySelectorAll<HTMLElement>('[data-tab]').forEach((a) =>
+    a.classList.toggle('is-active', a.dataset.tab === route));
+  $('#trip-title').textContent = trip?.name ?? 'מסלול';
+  $('#readonly-badge').hidden = !state.readOnly;
+
+  // fresh container per render: no leftover listeners or maps from the last view
+  runLeave();
+  const sameView = view0 === route;
+  const scrollY = window.scrollY;
+  view0 = route;
+  const view = $('#view');
+  const root = document.createElement('div');
+  root.className = `view__inner view--${route}`;
+  view.replaceChildren(root);
+  // same screen re-rendered after a data change (quick add, sync): stay where the user was
+  if (sameView) requestAnimationFrame(() => window.scrollTo(0, scrollY));
+
+  if (route === 'home') return void renderHome(root);
+  if (!trip && route !== 'trip') {
+    root.innerHTML = `<section class="card"><h2>ברוך הבא 👋</h2>
+      <p>אין עדיין טיול. עבור למסך <a href="#/trip">טיול</a> כדי לייבא אותו.</p></section>`;
+    return;
+  }
+  switch (route) {
+    case 'today': return renderToday(root, trip!);
+    case 'calendar': return renderCalendar(root, trip!);
+    case 'map':
+      // MapLibre is ~1 MB: load it only when the map tab is opened
+      void import('./views/map').then((m) => m.renderMap(root, trip!));
+      return;
+    case 'trip': return renderTrip(root, trip);
+  }
+}
+
+/** #join=<code> in the address: join that trip, then clean the address. */
+async function handleJoin(): Promise<void> {
+  const code = location.hash.match(/join=([\w.-]+)/)?.[1];
+  if (!code) return;
+  history.replaceState(null, '', '#/today');
+  try {
+    const { name, role } = await joinFromInvite(code);
+    toast(role === 'edit' ? `הצטרפת לטיול "${name}" עם הרשאת עריכה` : `הצטרפת לטיול "${name}" לצפייה`);
+  } catch (e) {
+    toast((e as Error).message);
+  }
+  render();
+}
+
+async function boot(): Promise<void> {
+  initTheme();
+  await loadActiveTrip();
+  subscribe(onStateChange);
+  window.addEventListener('hashchange', () => (location.hash.includes('join=') ? void handleJoin() : render()));
+  render();
+  await handleJoin();
+  initSync();
+  void requestPersistence();
+}
+
+registerSW({ immediate: true });
+boot().catch((e) => {
+  $('#view').innerHTML = `<p class="card">שגיאה בטעינה: ${esc((e as Error).message)}</p>`;
+});

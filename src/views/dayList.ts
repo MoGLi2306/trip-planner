@@ -1,0 +1,77 @@
+/**
+ * The whole trip as one list of days (Yarigo's plan view):
+ *  - each day: header, its items, a warning when there's nowhere to sleep,
+ *    and a quick-add line ("ארוחת ערב 20:00") for editors;
+ *  - 2+ consecutive empty days fold into one row that opens on tap.
+ */
+import { saveTrip, state } from '../app/state';
+import { stopColor } from '../domain/colors';
+import { daysBetween, eachDay, formatDayLong, formatRange, localToday } from '../domain/dates';
+import { emptyRuns, itemsOn, nightsWithoutStay, stopOn } from '../domain/queries';
+import { parseQuickAdd, randomId } from '../domain/quickAdd';
+import type { Trip } from '../domain/schema';
+import { esc, toast } from '../ui/dom';
+import { itemCard } from '../ui/itemCard';
+
+const opened = new Set<string>(); // empty runs the user unfolded
+let jumpedToToday = false; // scroll to today once per app start, not after every edit
+
+function dayHtml(trip: Trip, d: string, gaps: Set<string>, canEdit: boolean, today: string): string {
+  const stop = stopOn(trip, d);
+  const items = itemsOn(trip, d);
+  return `
+    <section class="dl-day ${d === today ? 'is-today' : ''}" id="day-${d}" style="--c:${stop ? stopColor(trip, stop) : 'var(--line)'}">
+      <header class="dl-day__head">
+        <b>${formatDayLong(d)}</b>
+        <span>יום ${daysBetween(trip.startDate, d) + 1}${stop ? ` · ${esc(stop.name)}` : ''}</span>
+      </header>
+      ${gaps.has(d) ? '<p class="dl-warn">● לא תוכנן מקום לינה ללילה הזה</p>' : ''}
+      ${items.map(itemCard).join('')}
+      ${canEdit ? `
+        <form class="quickadd" data-date="${d}">
+          <span>＋</span>
+          <input name="q" placeholder='הוסיפו, למשל "ארוחת ערב 20:00" או "סיור 9:00 @ מקום"' autocomplete="off" />
+        </form>` : ''}
+    </section>`;
+}
+
+export function renderDayList(root: HTMLElement, trip: Trip): void {
+  const days = eachDay(trip.startDate, trip.endDate);
+  const gaps = new Set(nightsWithoutStay(trip, days));
+  const canEdit = !state.readOnly;
+  const today = localToday();
+
+  root.innerHTML = emptyRuns(trip, days)
+    .map((r) => {
+      if (r.kind === 'day') return dayHtml(trip, r.date, gaps, canEdit, today);
+      const key = `${r.from}|${r.to}`;
+      if (opened.has(key)) return eachDay(r.from, r.to).map((d) => dayHtml(trip, d, gaps, canEdit, today)).join('');
+      return `<button class="dl-empty" data-run="${key}">
+          <span>${formatRange(r.from, r.to)}</span><small>${r.count} ימים ריקים</small><i>⌄</i>
+        </button>`;
+    })
+    .join('');
+
+  root.querySelectorAll<HTMLElement>('[data-run]').forEach((el) =>
+    el.addEventListener('click', () => {
+      opened.add(el.dataset.run!);
+      renderDayList(root, trip);
+    }));
+
+  root.querySelectorAll<HTMLFormElement>('form.quickadd').forEach((form) =>
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = form.elements.namedItem('q') as HTMLInputElement;
+      const item = parseQuickAdd(input.value, trip, form.dataset.date!, randomId);
+      if (!item) return;
+      const cur = state.trip ?? trip; // the latest version, in case a sync landed meanwhile
+      await saveTrip({ ...cur, items: [...cur.items, item] });
+      toast(`נוסף: ${item.title}${item.start ? ` ב-${item.start}` : ''}`);
+    }));
+
+  // open on today when the trip is on (only the first time: not after a quick add)
+  if (!jumpedToToday && days.includes(today)) {
+    jumpedToToday = true;
+    root.querySelector(`#day-${today}`)?.scrollIntoView({ block: 'start' });
+  }
+}

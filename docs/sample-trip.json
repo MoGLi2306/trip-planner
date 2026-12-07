@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "sample-south-america",
+  "name": "דוגמה: דרום אמריקה",
+  "startDate": "2026-12-05",
+  "endDate": "2026-12-20",
+  "homeCurrency": "ILS",
+  "stops": [
+    { "id": "lima", "name": "לימה", "country": "פרו", "from": "2026-12-05", "to": "2026-12-07",
+      "place": { "name": "Miraflores, Lima", "lat": -12.1211, "lng": -77.0297, "verified": false } },
+    { "id": "cusco", "name": "קוסקו", "country": "פרו", "from": "2026-12-07", "to": "2026-12-12",
+      "place": { "name": "Plaza de Armas, Cusco", "lat": -13.5165, "lng": -71.9786, "verified": false } },
+    { "id": "uyuni", "name": "אויוני", "country": "בוליביה", "from": "2026-12-12", "to": "2026-12-16",
+      "place": { "name": "Uyuni", "lat": -20.4603, "lng": -66.8261, "verified": false } },
+    { "id": "atacama", "name": "סן פדרו דה אטקמה", "country": "צ'ילה", "from": "2026-12-16", "to": "2026-12-20",
+      "place": { "name": "San Pedro de Atacama" } }
+  ],
+  "items": [
+    { "id": "f1", "type": "flight", "title": "טיסה ת\"א → לימה", "date": "2026-12-05", "start": "06:40", "end": "18:10",
+      "place": { "name": "נתב\"ג" }, "to": { "name": "Jorge Chávez Airport", "lat": -12.0219, "lng": -77.1143, "verified": false },
+      "confirmation": "ABC123", "booked": true, "cost": { "amount": 1450, "currency": "USD", "paid": true } },
+    { "id": "s1", "type": "stay", "title": "הוסטל במירפלורס", "date": "2026-12-05", "endDate": "2026-12-06", "stopId": "lima",
+      "place": { "name": "Selina Miraflores", "address": "Av. José Pardo 620, Miraflores" }, "booked": true },
+    { "id": "a1", "type": "food", "title": "סביצ'ה בשוק סורקייו", "date": "2026-12-06", "start": "13:00", "stopId": "lima",
+      "place": { "name": "Mercado de Surquillo" } },
+    { "id": "f2", "type": "flight", "title": "טיסה לימה → קוסקו", "date": "2026-12-07", "start": "09:15", "end": "10:40",
+      "stopId": "cusco", "to": { "name": "Cusco Airport", "lat": -13.5357, "lng": -71.9388, "verified": false }, "booked": false },
+    { "id": "s2", "type": "stay", "title": "לינה בקוסקו", "date": "2026-12-07", "endDate": "2026-12-11", "stopId": "cusco",
+      "place": { "name": "San Blas, Cusco" }, "booked": false },
+    { "id": "t1", "type": "tour", "title": "עמק הקדוש", "date": "2026-12-08", "start": "07:00", "end": "18:00", "stopId": "cusco",
+      "place": { "name": "Pisac" }, "booked": false },
+    { "id": "t2", "type": "activity", "title": "מאצ'ו פיצ'ו", "date": "2026-12-10", "start": "06:00", "stopId": "cusco",
+      "place": { "name": "Machu Picchu", "lat": -13.1631, "lng": -72.545, "verified": false },
+      "notes": "כרטיס כניסה + אוטובוס מאגואס קליינטס. להזמין חודשיים מראש!", "booked": false },
+    { "id": "b1", "type": "bus", "title": "אוטובוס לילה קוסקו → לה פאס", "date": "2026-12-12", "start": "22:00", "stopId": "uyuni", "booked": false },
+    { "id": "t3", "type": "tour", "title": "ג'יפים במדבר המלח, 3 ימים", "date": "2026-12-14", "endDate": "2026-12-16", "start": "10:30",
+      "stopId": "uyuni", "place": { "name": "Salar de Uyuni" }, "booked": false },
+    { "id": "s3", "type": "stay", "title": "לינה בסן פדרו", "date": "2026-12-16", "endDate": "2026-12-19", "stopId": "atacama",
+      "place": { "name": "San Pedro de Atacama" }, "booked": false },
+    { "id": "n1", "type": "note", "title": "להחליף כסף לפסו צ'יליאני", "date": "2026-12-16", "stopId": "atacama" }
+  ]
+}
