@@ -12,6 +12,7 @@ import { parseQuickAdd, randomId } from '../domain/quickAdd';
 import type { Trip } from '../domain/schema';
 import { esc, toast } from '../ui/dom';
 import { itemCard } from '../ui/itemCard';
+import { openItemForm } from './editors';
 
 const opened = new Set<string>(); // empty runs the user unfolded
 let jumpedToToday = false; // scroll to today once per app start, not after every edit
@@ -31,6 +32,7 @@ function dayHtml(trip: Trip, d: string, gaps: Set<string>, canEdit: boolean, tod
         <form class="quickadd" data-date="${d}">
           <span>＋</span>
           <input name="q" placeholder='הוסיפו, למשל "ארוחת ערב 20:00" או "סיור 9:00 @ מקום"' autocomplete="off" />
+          <button type="button" class="quickadd__more" data-full="${d}" aria-label="הוספה עם כל הפרטים">פרטים</button>
         </form>` : ''}
     </section>`;
 }
@@ -67,6 +69,15 @@ export function renderDayList(root: HTMLElement, trip: Trip): void {
       const cur = state.trip ?? trip; // the latest version, in case a sync landed meanwhile
       await saveTrip({ ...cur, items: [...cur.items, item] });
       toast(`נוסף: ${item.title}${item.start ? ` ב-${item.start}` : ''}`);
+    }));
+
+  root.querySelectorAll<HTMLElement>('[data-full]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const text = (b.parentElement!.querySelector('input') as HTMLInputElement).value;
+      const cur = state.trip ?? trip;
+      // start from what was typed, if anything
+      const draft = text.trim() ? parseQuickAdd(text, cur, b.dataset.full!, randomId) : null;
+      openItemForm(cur, null, b.dataset.full!, draft ?? undefined);
     }));
 
   // open on today when the trip is on (only the first time: not after a quick add)

@@ -122,3 +122,18 @@ export function decodeInvite(code: string): { keys: ShareKeys; role: 'view' | 'e
   if (r === 'e' && d) return { keys: { dataKey, x, y, d }, role: 'edit' };
   return null;
 }
+
+/**
+ * "My devices" link: the full key set (with d) of the user's own library,
+ * the encrypted list of their trips. Only for the user's own devices.
+ *   "l.<dataKey>.<x>.<y>.<d>"
+ */
+export function encodeDeviceLink(k: ShareKeys): string {
+  if (!k.d) throw new Error('no library key');
+  return ['l', k.dataKey, k.x, k.y, k.d].join('.');
+}
+
+export function decodeDeviceLink(code: string): ShareKeys | null {
+  const [r, dataKey, x, y, d] = code.split('.');
+  return r === 'l' && dataKey && x && y && d ? { dataKey, x, y, d } : null;
+}

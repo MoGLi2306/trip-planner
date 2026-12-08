@@ -10,7 +10,10 @@ import { daysBetween, formatDayHe, localToday } from '../domain/dates';
 import { phase } from '../domain/queries';
 import type { Trip } from '../domain/schema';
 import { store } from '../data/store';
+import { library } from '../sync/manager';
 import { esc, onLeave } from '../ui/dom';
+import { openDevicesSheet, openPasteSheet } from './devices';
+import { openTripForm } from './editors';
 
 function status(t: Trip, today: string): string {
   const p = phase(t, today);
@@ -37,7 +40,9 @@ export async function renderHome(root: HTMLElement): Promise<void> {
           <div><b>${days}</b><span>ימים</span></div>
         </div>
         <div class="row">
-          <a class="btn btn--primary grow" href="#/trip">＋ טיול חדש / הצטרפות</a>
+          <button class="btn btn--primary grow" id="new-trip">＋ טיול חדש</button>
+          <button class="btn" id="paste">🔗 יש לי קישור</button>
+          <button class="btn" id="devices" title="המכשירים שלי">${library.linked ? '📱💻 ✔' : '📱💻'}</button>
         </div>
         <h3 class="label">הטיולים שלי</h3>
         ${trips.length ? trips.map((t) => `
@@ -46,10 +51,13 @@ export async function renderHome(root: HTMLElement): Promise<void> {
             <b>${esc(t.name)}</b>
             <small>${formatDayHe(t.startDate)} – ${formatDayHe(t.endDate)}</small>
             <span class="tripcard__status">${status(t, today)}</span>
-          </button>`).join('') : '<p class="muted">עוד אין טיולים. ייבא טיול או הצטרף לטיול של חבר.</p>'}
+          </button>`).join('') : '<p class="muted">עוד אין טיולים. צור טיול חדש, או פתח קישור שקיבלת מחבר או מהמכשיר השני שלך.</p>'}
       </section>
     </div>`;
 
+  root.querySelector('#new-trip')!.addEventListener('click', () => openTripForm(null));
+  root.querySelector('#paste')!.addEventListener('click', openPasteSheet);
+  root.querySelector('#devices')!.addEventListener('click', openDevicesSheet);
   root.querySelectorAll<HTMLElement>('[data-trip]').forEach((el) =>
     el.addEventListener('click', async () => {
       await openTrip(el.dataset.trip!);

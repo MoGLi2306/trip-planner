@@ -6,7 +6,7 @@
 import './styles/app.css';
 import { registerSW } from 'virtual:pwa-register';
 import { loadActiveTrip, state, subscribe } from './app/state';
-import { initSync, joinFromInvite } from './sync/manager';
+import { initSync } from './sync/manager';
 import { requestPersistence } from './data/store';
 import { $, esc, runLeave, toast } from './ui/dom';
 import { initTheme } from './ui/theme';
@@ -15,6 +15,7 @@ import { renderToday } from './views/today';
 import { renderCalendar } from './views/calendar';
 import { renderTrip } from './views/trip';
 import { syncStatusText } from './views/share';
+import { openPastedLink } from './views/devices';
 
 type Route = 'home' | 'today' | 'calendar' | 'map' | 'trip';
 const ROUTES: Route[] = ['home', 'today', 'calendar', 'map', 'trip'];
@@ -29,9 +30,10 @@ function currentRoute(): Route {
 let rendered = '';
 let renderedTrip: unknown = null;
 let view0: Route | null = null;
+const key = () => `${currentRoute()}|${state.share?.role ?? '-'}|${state.rev}`;
 
 function onStateChange(): void {
-  if (state.trip !== renderedTrip || `${currentRoute()}|${state.share?.role ?? '-'}` !== rendered) render();
+  if (state.trip !== renderedTrip || key() !== rendered) render();
   else updateSyncBadge();
 }
 
@@ -48,7 +50,7 @@ function render(): void {
   const route = currentRoute();
   const trip = state.trip;
   renderedTrip = trip;
-  rendered = `${route}|${state.share?.role ?? '-'}`;
+  rendered = key();
   updateSyncBadge();
   document.querySelectorAll<HTMLElement>('[data-tab]').forEach((a) =>
     a.classList.toggle('is-active', a.dataset.tab === route));
@@ -70,7 +72,7 @@ function render(): void {
   if (route === 'home') return void renderHome(root);
   if (!trip && route !== 'trip') {
     root.innerHTML = `<section class="card"><h2>ברוך הבא 👋</h2>
-      <p>אין עדיין טיול. עבור למסך <a href="#/trip">טיול</a> כדי לייבא אותו.</p></section>`;
+      <p>עוד אין טיול. <a href="#/trip">צור טיול חדש</a> או פתח קישור שקיבלת.</p></section>`;
     return;
   }
   switch (route) {
@@ -84,14 +86,13 @@ function render(): void {
   }
 }
 
-/** #join=<code> in the address: join that trip, then clean the address. */
+/** #join=<code> (a friend's trip) or #link=<code> (my other device) in the address: open it, then clean the address. */
 async function handleJoin(): Promise<void> {
-  const code = location.hash.match(/join=([\w.-]+)/)?.[1];
-  if (!code) return;
-  history.replaceState(null, '', '#/today');
+  const m = location.hash.match(/(?:join|link)=[\w.-]+/)?.[0];
+  if (!m) return;
+  history.replaceState(null, '', '#/home');
   try {
-    const { name, role } = await joinFromInvite(code);
-    toast(role === 'edit' ? `הצטרפת לטיול "${name}" עם הרשאת עריכה` : `הצטרפת לטיול "${name}" לצפייה`);
+    await openPastedLink(m);
   } catch (e) {
     toast((e as Error).message);
   }
@@ -102,10 +103,10 @@ async function boot(): Promise<void> {
   initTheme();
   await loadActiveTrip();
   subscribe(onStateChange);
-  window.addEventListener('hashchange', () => (location.hash.includes('join=') ? void handleJoin() : render()));
+  window.addEventListener('hashchange', () => (/join=|link=/.test(location.hash) ? void handleJoin() : render()));
   render();
+  await initSync(); // loads the my-devices link before a #link= is handled
   await handleJoin();
-  initSync();
   void requestPersistence();
 }
 

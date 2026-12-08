@@ -49,8 +49,16 @@ export function openItemSheet(trip: Trip, id: string): void {
       ${it.cost ? `<p>💰 ${it.cost.amount.toLocaleString('he-IL')} ${esc(it.cost.currency)} ${it.cost.paid ? '(שולם)' : '(לא שולם)'}</p>` : ''}
       ${it.notes ? `<p class="detail__notes">${esc(it.notes)}</p>` : ''}
       ${it.link ? `<a class="btn" href="${esc(it.link)}" target="_blank" rel="noopener">פתח הזמנה</a>` : ''}
-      ${state.readOnly ? '' : '<button class="btn btn--danger" id="item-del">מחק</button>'}
+      ${state.readOnly ? '' : `<div class="row">
+        <button class="btn btn--primary grow" id="item-edit">✏️ ערוך</button>
+        <button class="btn btn--danger" id="item-del">מחק</button>
+      </div>`}
     </div>`, (body) => {
+    body.querySelector('#item-edit')?.addEventListener('click', () => {
+      const cur = state.trip ?? trip;
+      const fresh = cur.items.find((i) => i.id === it.id);
+      if (fresh) void import('../views/editors').then((m) => m.openItemForm(cur, fresh));
+    });
     body.querySelector('#item-del')?.addEventListener('click', async () => {
       if (!confirm(`למחוק את "${it.title}"?`)) return;
       const cur = state.trip ?? trip; // the latest version, in case a sync landed meanwhile

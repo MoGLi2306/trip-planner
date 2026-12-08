@@ -4,7 +4,7 @@
  * Uses OpenStreetMap Nominatim (free, no key). Its usage policy allows at most
  * 1 request per second, so lookups are queued. Results are only *candidates*:
  * the user picks the right one and the pin is then marked `verified`.
- * ChatGPT's own coordinates are often off by kilometers, which is exactly the
+ * Typed or imported coordinates are often off by kilometers, which is exactly the
  * "not accurate" problem in the old app; never trust them unverified.
  */
 

@@ -7,7 +7,8 @@
  */
 import { state } from '../app/state';
 import { esc, toast } from '../ui/dom';
-import { inviteLink, joinFromInvite, leaveSharing, startSharing, syncNow } from '../sync/manager';
+import { inviteLink, leaveSharing, startSharing, syncNow } from '../sync/manager';
+import { bindPasteBox, pasteBoxHtml } from './devices';
 
 const ROLE_LABEL = { owner: 'יוצר הטיול', edit: 'עורך', view: 'צפייה בלבד' } as const;
 
@@ -92,30 +93,15 @@ export function bindShareCard(root: HTMLElement): void {
   });
 }
 
-// ---- joining by pasting a link --------------------------------------------
-// On iPhone a home-screen app has its own storage and links open in Safari,
-// so the app itself must accept a pasted invite link.
+// ---- joining by pasting a link: see devices.ts (one box for trip and device links)
 
 export function joinCardHtml(): string {
   return `
     <section class="card">
-      <h3>קיבלת קישור הזמנה?</h3>
-      <p class="muted small">באייפון, אפליקציה שעל מסך הבית לא נפתחת מקישור. העתק את הקישור והדבק אותו כאן.</p>
-      <input id="invite" dir="ltr" placeholder="https://…#join=…" />
-      <div class="row"><button class="btn btn--primary" id="join">הצטרף לטיול</button></div>
+      <h3>יש לי קישור</h3>
+      <p class="muted small">קיבלת קישור לטיול של חבר, או קישור מהמכשיר השני שלך? באייפון, אפליקציה שעל מסך הבית לא נפתחת מקישור, אז מדביקים אותו כאן.</p>
+      ${pasteBoxHtml()}
     </section>`;
 }
 
-export function bindJoinCard(root: HTMLElement): void {
-  root.querySelector('#join')?.addEventListener('click', async () => {
-    const text = root.querySelector<HTMLInputElement>('#invite')!.value.trim();
-    const code = text.match(/join=([\w.-]+)/)?.[1] ?? text;
-    try {
-      const { name, role } = await joinFromInvite(code);
-      toast(role === 'edit' ? `הצטרפת לטיול "${name}" עם הרשאת עריכה` : `הצטרפת לטיול "${name}" לצפייה`);
-      location.hash = '#/today';
-    } catch (e) {
-      toast((e as Error).message);
-    }
-  });
-}
+export const bindJoinCard = bindPasteBox;

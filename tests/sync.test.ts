@@ -125,3 +125,90 @@ describe('sync engine', () => {
     await expect(syncTrip(null, cfgFor(await newShareKeys(), 'view'), t, now)).rejects.toThrow(/לא נמצא/);
   });
 });
+
+// ---- my devices (library) ---------------------------------------------------
+
+import { syncLibrary, type LibConfig, type LibEntry, type LibraryHost } from '../src/sync/library';
+import { decodeDeviceLink, encodeDeviceLink } from '../src/sync/keys';
+
+/** One device: its trips (id → entry, null = not shared yet). */
+function device(trips: Record<string, LibEntry | null>, opts: { failJoin?: boolean } = {}) {
+  const local = new Map(Object.entries(trips));
+  let shared = 0;
+  const host: LibraryHost = {
+    async localTrips() { return new Map(local); },
+    async share(id) { const e = { role: 'owner' as const, code: `e.code-${id}-${++shared}` }; local.set(id, e); return e; },
+    async join(id, e) { if (opts.failJoin) return false; local.set(id, e); return true; },
+    async remove(id) { local.delete(id); },
+  };
+  return { local, host, opts };
+}
+
+describe('my devices', () => {
+  it('device link round-trips and is not a trip invite', async () => {
+    const k = await newShareKeys();
+    expect(decodeDeviceLink(encodeDeviceLink(k))).toEqual(k);
+    expect(decodeInvite(encodeDeviceLink(k))).toBeNull();
+    expect(decodeDeviceLink(encodeInvite(k, 'edit'))).toBeNull();
+  });
+
+  it('a second device gets every trip, new trips and deletions flow both ways', async () => {
+    const { t } = fakeCloud();
+    const keys = await newShareKeys();
+    const phone = device({ a: { role: 'owner', code: 'e.a' }, b: null });
+    let pc = device({});
+    let cp: LibConfig = { keys, known: {} };
+
+    const r1 = await syncLibrary(cp, t, phone.host, now);
+    cp = r1.cfg;
+    expect(phone.local.get('b')).not.toBeNull(); // shared so other devices can get it
+    expect(r1.pushed).toBe(3); // library meta + 2 trips
+
+    let cc: LibConfig = { keys: decodeDeviceLink(encodeDeviceLink(keys))!, known: {} };
+    const r2 = await syncLibrary(cc, t, pc.host, now);
+    cc = r2.cfg;
+    expect([...pc.local.keys()].sort()).toEqual(['a', 'b']);
+    expect(r2.pushed).toBe(0);
+
+    // the computer makes a new trip; the phone deletes "a"
+    pc.local.set('c', null);
+    cc = (await syncLibrary(cc, t, pc.host, now)).cfg;
+    phone.local.delete('a');
+    cp = (await syncLibrary(cp, t, phone.host, now)).cfg;
+    expect(phone.local.has('c')).toBe(true);
+
+    const r3 = await syncLibrary(cc, t, pc.host, now);
+    expect(pc.local.has('a')).toBe(false);
+    expect(r3.removed).toBe(1);
+
+    // idle: nothing more to push on either side
+    expect((await syncLibrary(r3.cfg, t, pc.host, now)).pushed).toBe(0);
+    expect((await syncLibrary(cp, t, phone.host, now)).pushed).toBe(0);
+    pc = device({}); // (keeps the linter quiet about reassignment)
+  });
+
+  it('a failed download is retried next time', async () => {
+    const { t } = fakeCloud();
+    const keys = await newShareKeys();
+    await syncLibrary({ keys, known: {} }, t, device({ a: { role: 'owner', code: 'e.a' } }).host, now);
+    const pc = device({}, { failJoin: true });
+    const r1 = await syncLibrary({ keys, known: {} }, t, pc.host, now);
+    expect(pc.local.size).toBe(0);
+    expect(r1.pushed).toBe(0); // a trip that never arrived must not be tombstoned
+    pc.opts.failJoin = false;
+    await syncLibrary(r1.cfg, t, pc.host, now);
+    expect(pc.local.has('a')).toBe(true);
+  });
+
+  it('keeps edit rights when another device only has view rights', async () => {
+    const { t } = fakeCloud();
+    const keys = await newShareKeys();
+    const phone = device({ a: { role: 'view', code: 'v.a' } });
+    await syncLibrary({ keys, known: {} }, t, phone.host, now);
+    const pc = device({ a: { role: 'edit', code: 'e.a' } });
+    await syncLibrary({ keys, known: {} }, t, pc.host, now);
+    expect(pc.local.get('a')!.role).toBe('edit');
+    await syncLibrary({ keys, known: {} }, t, phone.host, now);
+    expect(phone.local.get('a')!.role).toBe('edit'); // upgraded from the computer
+  });
+});

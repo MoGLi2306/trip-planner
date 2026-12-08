@@ -245,3 +245,41 @@ textarea, input, select { width: 100%; font: inherit; padding: 10px; border-radi
 .fab { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); font-size: 1.2rem; cursor: pointer; box-shadow: 0 2px 10px #0005; }
 .maplibregl-popup-content { background: var(--card); color: var(--ink); border-radius: 12px; font-family: inherit; }
 .maplibregl-popup-tip { border-top-color: var(--card) !important; border-bottom-color: var(--card) !important; }
+
+/* ---- edit forms ---- */
+.form h2 { margin: 0 0 12px; }
+.field { display: block; margin-bottom: 10px; }
+.field > span { display: block; font-size: .8rem; color: var(--muted); margin-bottom: 4px; }
+.field small { font-weight: 400; }
+.sheet__panel .field input { margin-bottom: 0; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.types { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.type-chip { position: relative; }
+.type-chip input { position: absolute; opacity: 0; pointer-events: none; }
+.type-chip span { display: inline-block; padding: 6px 10px; border-radius: 99px; border: 1px solid var(--line); font-size: .85rem; cursor: pointer; }
+.type-chip input:checked + span { background: var(--c); border-color: var(--c); color: #fff; font-weight: 700; }
+.type-chip input:focus-visible + span { outline: 2px solid var(--brand); }
+.check { display: flex; align-items: center; gap: 8px; margin: 4px 0 10px; }
+.check input { width: auto; }
+.more { margin: 4px 0 10px; }
+.more summary { cursor: pointer; color: var(--brand); font-size: .9rem; padding: 6px 0; }
+.place { display: flex; gap: 6px; }
+.place input { flex: 1; }
+.place .btn { padding: 8px 12px; }
+.place__state { display: block; color: var(--muted); font-size: .78rem; margin-top: 4px; min-height: 1em; }
+.place + .place__state + .results:empty { display: none; }
+
+/* cities on the trip screen */
+.stops { display: grid; gap: 6px; }
+.stop-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: start; padding: 10px; border-radius: 10px; border: 1px solid var(--line); border-inline-start: 4px solid var(--c); background: var(--card-2); color: var(--ink); cursor: pointer; }
+.stop-row:disabled { cursor: default; opacity: 1; }
+.stop-row i { font-style: normal; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--c); color: #fff; font-size: .8rem; font-weight: 700; flex: none; }
+.stop-row span:not(.pill) { flex: 1; display: grid; }
+.stop-row small { color: var(--muted); }
+
+/* links: paste box, my devices */
+.paste { display: flex; gap: 6px; margin-top: 8px; }
+.paste input { flex: 1; }
+.steps { padding-inline-start: 20px; line-height: 1.5; }
+.steps li { margin-bottom: 6px; }
+.quickadd__more { border: 0; background: transparent; color: var(--brand); font-size: .8rem; cursor: pointer; white-space: nowrap; padding: 4px; }

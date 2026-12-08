@@ -1,6 +1,6 @@
 /**
  * The trip data model, and the single source of truth for its shape.
- * Everything that enters the app (ChatGPT JSON, a backup file, a share link)
+ * Everything that enters the app (the edit forms, a backup file, a share link)
  * passes through `parseTrip`, so the views can trust the data.
  *
  * Dates are local calendar dates ("2027-02-14") and times are local wall-clock

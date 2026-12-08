@@ -14,6 +14,8 @@ import { ITEM_TYPES, type Trip } from '../domain/schema';
 import { esc } from '../ui/dom';
 import { bindItemClicks, itemCard } from '../ui/itemCard';
 import { renderDayList } from './dayList';
+import { openItemForm } from './editors';
+import { state } from '../app/state';
 
 type Mode = 'list' | 'month';
 const MODE_KEY = 'trip-planner.calendarMode';
@@ -88,7 +90,9 @@ function renderMonth(root: HTMLElement, trip: Trip): void {
     <section class="agenda" style="--c:${stop ? stopColor(trip, stop) : '#64748b'}">
       <h3 class="agenda__title">${formatDayHe(selected)}${stop ? ` · ${esc(stop.name)}` : ''}</h3>
       ${items.length ? items.map(itemCard).join('') : '<p class="empty">יום פנוי</p>'}
+      ${state.readOnly ? '' : '<button class="btn btn--primary" id="agenda-add">＋ הוסף ליום הזה</button>'}
     </section>`;
+  root.querySelector('#agenda-add')?.addEventListener('click', () => openItemForm(state.trip ?? trip, null, selected ?? undefined));
 
   root.querySelectorAll<HTMLElement>('[data-day]').forEach((el) =>
     el.addEventListener('click', () => {

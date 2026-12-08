@@ -8,6 +8,7 @@
 import { openDB, type IDBPDatabase } from 'idb';
 import type { Trip } from '../domain/schema';
 import type { SyncConfig } from '../sync/engine';
+import type { LibConfig } from '../sync/library';
 
 export interface TripStore {
   list(): Promise<Trip[]>;
@@ -46,6 +47,23 @@ export const syncStore = {
   },
   remove: async (tripId: string): Promise<void> => {
     await (await db).delete('sync', tripId);
+  },
+};
+
+/** The "my devices" library config, kept in the sync store under a reserved id. */
+const LIB_ID = '__library__';
+export const libStore = {
+  get: async (): Promise<LibConfig | undefined> => {
+    const r = (await (await db).get('sync', LIB_ID)) as (LibConfig & { tripId: string }) | undefined;
+    if (!r) return undefined;
+    const { tripId: _id, ...cfg } = r;
+    return cfg;
+  },
+  put: async (cfg: LibConfig): Promise<void> => {
+    await (await db).put('sync', { ...cfg, tripId: LIB_ID });
+  },
+  remove: async (): Promise<void> => {
+    await (await db).delete('sync', LIB_ID);
   },
 };
 
