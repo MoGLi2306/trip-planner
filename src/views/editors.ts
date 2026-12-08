@@ -68,14 +68,17 @@ export function openTripForm(trip: Trip | null): void {
         location.hash = '#/trip';
       }
     });
-    body.querySelector('#del')?.addEventListener('click', async () => {
-      if (!trip || !confirm(`למחוק את "${trip.name}"? הוא יימחק מכל המכשירים שלך. מי ששיתפת איתו ישאיר את העותק שלו.`)) return;
-      await deleteTrip(trip.id);
-      closeSheet();
-      toast('הטיול נמחק');
-      location.hash = '#/home';
-    });
+    body.querySelector('#del')?.addEventListener('click', () => trip && void confirmDeleteTrip(trip));
   });
+}
+
+/** Ask, then delete the trip here and on my linked devices. Shared copies of others stay. */
+export async function confirmDeleteTrip(trip: Trip): Promise<void> {
+  if (!confirm(`למחוק את "${trip.name}"? הוא יימחק מכל המכשירים שלך. מי ששיתפת איתו ישאיר את העותק שלו.`)) return;
+  await deleteTrip(trip.id);
+  closeSheet();
+  toast('הטיול נמחק');
+  location.hash = '#/home';
 }
 
 // ---- stop (city) -------------------------------------------------------------

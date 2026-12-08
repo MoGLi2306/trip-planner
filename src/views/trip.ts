@@ -15,7 +15,7 @@ import { geocode } from '../services/geocode';
 import { esc, openSheet, closeSheet, toast } from '../ui/dom';
 import { icon } from '../ui/icons';
 import { bindDevicesCard, devicesCardHtml } from './devices';
-import { openStopForm, openTripForm } from './editors';
+import { confirmDeleteTrip, openStopForm, openTripForm } from './editors';
 import { bindJoinCard, bindShareCard, joinCardHtml, shareCardHtml } from './share';
 
 function stopsCardHtml(trip: Trip, canEdit: boolean): string {
@@ -60,6 +60,7 @@ export function renderTrip(root: HTMLElement, trip: Trip | null): void {
       <div class="row">
         ${canEdit ? `<button class="btn btn--primary" id="edit-trip">${icon('pencil', { size: 18 })}שם ותאריכים</button>` : ''}
         <button class="btn" id="backup">גיבוי לקובץ</button>
+        <button class="btn btn--danger" id="delete-trip">מחק טיול</button>
       </div>
     </section>
     ${stopsCardHtml(trip, canEdit)}
@@ -88,6 +89,7 @@ export function renderTrip(root: HTMLElement, trip: Trip | null): void {
   bindRestore(root, trip);
   if (!trip) return;
   root.querySelector('#backup')!.addEventListener('click', () => downloadBackup(trip));
+  root.querySelector('#delete-trip')!.addEventListener('click', () => void confirmDeleteTrip(state.trip ?? trip));
   bindShareCard(root);
   if (!canEdit) return;
   root.querySelector('#edit-trip')!.addEventListener('click', () => openTripForm(trip));
