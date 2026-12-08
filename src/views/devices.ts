@@ -17,14 +17,14 @@ export function devicesCardHtml(): string {
   if (!library.linked) {
     return `
       <section class="card">
-        <h3>📱💻 המכשירים שלי</h3>
+        <h3>המכשירים שלי</h3>
         <p class="muted">רוצה לעבוד על הטיולים גם במחשב וגם בטלפון? חבר את המכשירים פעם אחת, ומאז כל שינוי וכל טיול חדש מופיעים בכולם.</p>
         <div class="row"><button class="btn btn--primary" data-devices>חבר מכשיר נוסף</button></div>
       </section>`;
   }
   return `
     <section class="card">
-      <h3>📱💻 המכשירים שלי <span class="pill pill--ok">מחובר</span></h3>
+      <h3>המכשירים שלי <span class="pill pill--ok">מחובר</span></h3>
       <p class="muted small">כל הטיולים שלך מסונכרנים בין המכשירים שלך (${ago(library.lastSync)}).</p>
       <div class="row"><button class="btn" data-devices>הוסף עוד מכשיר</button></div>
     </section>`;
@@ -71,7 +71,7 @@ export function openDevicesSheet(): void {
     <div class="row">
       <button class="btn btn--primary grow" id="send">שלח / העתק</button>
     </div>
-    <p class="warn small">⚠️ הקישור הזה פותח את <b>כל</b> הטיולים שלך עם הרשאת עריכה. שלח אותו רק לעצמך. כדי לשתף חבר בטיול אחד, השתמש ב"שיתוף חי" במסך הטיול.</p>
+    <p class="warn small">הקישור הזה פותח את <b>כל</b> הטיולים שלך עם הרשאת עריכה. שלח אותו רק לעצמך. כדי לשתף חבר בטיול אחד, השתמש ב"שיתוף חי" במסך הטיול.</p>
     <hr />
     <button class="btn btn--ghost" id="unlink">נתק את המכשיר הזה</button>
     <p class="muted small">הטיולים נשארים כאן, אבל שינויים כבר לא יגיעו למכשירים האחרים ומהם.</p>`, (body) => {

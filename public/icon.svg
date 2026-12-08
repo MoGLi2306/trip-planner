@@ -1,6 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#0f766e"/>
-  <path d="M120 380 C 180 300, 220 330, 260 260 S 340 170, 392 132" fill="none" stroke="#fef3c7" stroke-width="22" stroke-linecap="round" stroke-dasharray="2 40"/>
-  <circle cx="120" cy="380" r="30" fill="#fef3c7"/>
-  <path d="M392 92c-30 0-54 24-54 54 0 40 54 96 54 96s54-56 54-96c0-30-24-54-54-54zm0 76a22 22 0 1 1 0-44 22 22 0 0 1 0 44z" fill="#f97316"/>
+  <!-- מסלול: a route line through three cities, in the app's line colors -->
+  <rect width="512" height="512" rx="112" fill="#1b1e22"/>
+  <g fill="none" stroke-width="30" stroke-linecap="round">
+    <path d="M124 380 V 300 Q 124 256 168 256 H 250" stroke="#1f6e5e"/>
+    <path d="M250 256 H 300 Q 344 256 344 212 V 176" stroke="#b4532a"/>
+    <path d="M344 176 V 132" stroke="#2d5ba6"/>
+  </g>
+  <g fill="#f4f5f2" stroke="#1b1e22" stroke-width="10">
+    <circle cx="124" cy="380" r="34"/>
+    <circle cx="250" cy="256" r="30"/>
+    <circle cx="344" cy="132" r="34"/>
+  </g>
 </svg>

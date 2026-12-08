@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0f766e" />
+    <meta name="theme-color" content="#f4f5f2" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="מסלול" />
@@ -17,15 +17,15 @@
         <div class="topbar__title" id="trip-title">מסלול</div>
         <div class="topbar__badge" id="readonly-badge" hidden>צפייה בלבד</div>
         <a class="topbar__sync" id="sync-badge" href="#/trip" hidden></a>
-        <button class="topbar__btn" id="theme-btn" aria-label="מצב כהה/בהיר">🌙</button>
+        <button class="topbar__btn" id="theme-btn" aria-label="מצב כהה/בהיר"></button>
       </header>
       <main id="view" class="view"></main>
       <nav class="tabbar" aria-label="ניווט">
-        <a href="#/home" data-tab="home"><span>🌍</span>בית</a>
-        <a href="#/today" data-tab="today"><span>☀️</span>היום</a>
-        <a href="#/calendar" data-tab="calendar"><span>🗓️</span>יומן</a>
-        <a href="#/map" data-tab="map"><span>🗺️</span>מפה</a>
-        <a href="#/trip" data-tab="trip"><span>⚙️</span>טיול</a>
+        <a href="#/home" data-tab="home"><span data-ico="globe"></span>בית</a>
+        <a href="#/today" data-tab="today"><span data-ico="sun"></span>היום</a>
+        <a href="#/calendar" data-tab="calendar"><span data-ico="calendar"></span>יומן</a>
+        <a href="#/map" data-tab="map"><span data-ico="map"></span>מפה</a>
+        <a href="#/trip" data-tab="trip"><span data-ico="settings"></span>טיול</a>
       </nav>
       <div id="sheet" class="sheet" hidden>
         <div class="sheet__backdrop" data-close></div>

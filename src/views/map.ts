@@ -15,6 +15,7 @@ import { createGlobe, maplibregl, setRouteLine, type Globe } from '../map/globe'
 import { dayChipsHtml } from '../ui/dayChips';
 import { esc, onLeave } from '../ui/dom';
 import { openItemSheet } from '../ui/itemCard';
+import { icon, typeIcon } from '../ui/icons';
 
 let globe: Globe | null = null;
 let markers: maplibregl.Marker[] = [];
@@ -39,7 +40,7 @@ export function renderMap(root: HTMLElement, trip: Trip): void {
           ${(Object.keys(BASEMAP_LABELS) as Basemap[]).map((b) =>
             `<button data-base="${b}" class="${b === base ? 'is-on' : ''}">${BASEMAP_LABELS[b]}</button>`).join('')}
         </div>
-        <button class="fab" id="fly" title="טוס לאורך המסלול">✈️</button>
+        <button class="fab" id="fly" title="טוס לאורך המסלול" aria-label="טוס לאורך המסלול">${icon('plane')}</button>
       </div>
     </div>`;
 
@@ -117,7 +118,8 @@ function draw(trip: Trip, fit: boolean): void {
       const el = document.createElement('button');
       el.className = `pin pin--item ${p.verified ? '' : 'pin--unverified'}`;
       el.style.setProperty('--c', TYPE_META[it.type].color);
-      el.textContent = TYPE_META[it.type].icon;
+      el.innerHTML = typeIcon(it.type, 16);
+      el.setAttribute('aria-label', `${TYPE_META[it.type].label}: ${it.title}`);
       el.addEventListener('click', (e) => {
         e.stopPropagation();
         openItemSheet(trip, it.id);

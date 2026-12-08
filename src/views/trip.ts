@@ -13,6 +13,7 @@ import type { Place, Trip } from '../domain/schema';
 import { downloadBackup, parseTripText } from '../data/transfer';
 import { geocode } from '../services/geocode';
 import { esc, openSheet, closeSheet, toast } from '../ui/dom';
+import { icon } from '../ui/icons';
 import { bindDevicesCard, devicesCardHtml } from './devices';
 import { openStopForm, openTripForm } from './editors';
 import { bindJoinCard, bindShareCard, joinCardHtml, shareCardHtml } from './share';
@@ -27,11 +28,11 @@ function stopsCardHtml(trip: Trip, canEdit: boolean): string {
         ${stops.map((s, i) => `
           <button class="stop-row" data-stop="${esc(s.id)}" style="--c:${stopColor(trip, s)}" ${canEdit ? '' : 'disabled'}>
             <i>${i + 1}</i>
-            <span><b>${esc(s.name)}</b><small>${esc(s.country)} · ${formatRange(s.from, s.to)}</small></span>
-            ${s.place?.verified ? '' : '<span class="pill pill--warn">📍?</span>'}
+            <span><b>${esc(s.name)}</b><small>${esc(s.country)}, ${formatRange(s.from, s.to)}</small></span>
+            ${s.place?.verified ? '' : icon('nopin', { size: 18, label: 'נעץ לא מאומת' })}
           </button>`).join('')}
       </div>
-      ${canEdit ? '<div class="row"><button class="btn btn--primary" id="add-stop">＋ הוסף עיר</button></div>' : ''}
+      ${canEdit ? `<div class="row"><button class="btn btn--primary" id="add-stop">${icon('plus', { size: 18 })}הוסף עיר</button></div>` : ''}
     </section>`;
 }
 
@@ -55,9 +56,9 @@ export function renderTrip(root: HTMLElement, trip: Trip | null): void {
   root.innerHTML = trip ? `
     <section class="card">
       <h2>${esc(trip.name)}</h2>
-      <p class="muted">${formatRange(trip.startDate, trip.endDate)} · ${trip.stops.length} ערים · ${trip.items.length} פריטים</p>
+      <p class="muted">${formatRange(trip.startDate, trip.endDate)}, ${trip.stops.length} ערים, ${trip.items.length} פריטים</p>
       <div class="row">
-        ${canEdit ? '<button class="btn btn--primary" id="edit-trip">✏️ שם ותאריכים</button>' : ''}
+        ${canEdit ? `<button class="btn btn--primary" id="edit-trip">${icon('pencil', { size: 18 })}שם ותאריכים</button>` : ''}
         <button class="btn" id="backup">גיבוי לקובץ</button>
       </div>
     </section>
@@ -67,7 +68,7 @@ export function renderTrip(root: HTMLElement, trip: Trip | null): void {
     <section class="card">
       <h3>נעצים לתיקון (${pins.length})</h3>
       <p class="muted">מקומות בלי מיקום מאומת. לחץ, בחר את התוצאה הנכונה, והנעץ יסומן כמאומת.</p>
-      ${pins.map((p, i) => `<button class="pinfix" data-pin="${i}">📍 ${esc(p.label)}${p.place.lat != null ? ' <small>(יש ניחוש)</small>' : ''}</button>`).join('')}
+      ${pins.map((p, i) => `<button class="pinfix" data-pin="${i}">${icon('pin', { size: 18 })}${esc(p.label)}${p.place.lat != null ? ' <small>(יש ניחוש)</small>' : ''}</button>`).join('')}
     </section>` : ''}
     ${devicesCardHtml()}
     ${joinCardHtml()}
@@ -75,7 +76,7 @@ export function renderTrip(root: HTMLElement, trip: Trip | null): void {
     <section class="card">
       <h2>עוד אין טיול</h2>
       <p class="muted">צור טיול: שם ותאריכים, ואז מוסיפים ערים, טיסות, לינות ופעילויות.</p>
-      <div class="row"><button class="btn btn--primary" id="new-trip">＋ טיול חדש</button></div>
+      <div class="row"><button class="btn btn--primary" id="new-trip">${icon('plus', { size: 18 })}טיול חדש</button></div>
     </section>
     ${devicesCardHtml()}
     ${joinCardHtml()}

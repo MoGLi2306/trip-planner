@@ -10,6 +10,7 @@ import { initSync } from './sync/manager';
 import { requestPersistence } from './data/store';
 import { $, esc, runLeave, toast } from './ui/dom';
 import { initTheme } from './ui/theme';
+import { icon, type IconName } from './ui/icons';
 import { renderHome } from './views/home';
 import { renderToday } from './views/today';
 import { renderCalendar } from './views/calendar';
@@ -40,8 +41,10 @@ function onStateChange(): void {
 function updateSyncBadge(): void {
   const badge = $('#sync-badge');
   badge.hidden = !state.share;
-  badge.textContent = state.sync.busy ? '⏳' : state.sync.error ? '⚠️' : '☁️';
-  badge.title = state.sync.error ?? '';
+  badge.innerHTML = icon(state.sync.busy ? 'sync' : state.sync.error ? 'cloudoff' : 'cloud');
+  badge.classList.toggle('is-error', !!state.sync.error);
+  badge.title = state.sync.error ?? (state.sync.busy ? 'מסנכרן' : 'מסונכרן');
+  badge.setAttribute('aria-label', `שיתוף: ${badge.title}`);
   const line = document.querySelector('#share-status');
   if (line) line.innerHTML = syncStatusText();
 }
@@ -71,8 +74,8 @@ function render(): void {
 
   if (route === 'home') return void renderHome(root);
   if (!trip && route !== 'trip') {
-    root.innerHTML = `<section class="card"><h2>ברוך הבא 👋</h2>
-      <p>עוד אין טיול. <a href="#/trip">צור טיול חדש</a> או פתח קישור שקיבלת.</p></section>`;
+    root.innerHTML = `<section class="card"><h2>עוד אין טיול פתוח</h2>
+      <p class="muted">בחרו טיול במסך הבית, או <a href="#/trip">צרו טיול חדש</a>.</p></section>`;
     return;
   }
   switch (route) {
@@ -100,6 +103,7 @@ async function handleJoin(): Promise<void> {
 }
 
 async function boot(): Promise<void> {
+  document.querySelectorAll<HTMLElement>('[data-ico]').forEach((el) => (el.outerHTML = icon(el.dataset.ico as IconName, { size: 22 })));
   initTheme();
   await loadActiveTrip();
   subscribe(onStateChange);

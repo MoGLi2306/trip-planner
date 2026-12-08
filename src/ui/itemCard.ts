@@ -1,35 +1,41 @@
-/** How one item looks: the same card in Today, the calendar day and the map popup. */
+/** How one item looks: a station on the route line in Today and the calendar, and its detail sheet. */
 import { TYPE_META } from '../domain/colors';
 import { formatDayHe } from '../domain/dates';
 import type { Item, Trip } from '../domain/schema';
 import { navigateUrl } from '../services/geocode';
 import { saveTrip, state } from '../app/state';
 import { closeSheet, esc, openSheet, toast } from './dom';
+import { icon, typeIcon } from './icons';
 
 function timeRange(it: Item): string {
   if (!it.start) return '';
   return it.end ? `${it.start}–${it.end}` : it.start;
 }
 
-export function itemCard(it: Item): string {
+/** One event as a station on the route line. Wrap a list of these in `.route` (see routeHtml). */
+export function itemCard(it: Item, opts: { now?: boolean } = {}): string {
   const m = TYPE_META[it.type];
   const unpinned = it.place && it.place.lat == null;
   return `
-    <button class="item" style="--c:${m.color}" data-item="${esc(it.id)}">
-      <span class="item__icon">${m.icon}</span>
+    <button class="item ${opts.now ? 'item--now' : ''}" style="--c:${m.color}" data-item="${esc(it.id)}">
+      <span class="item__node" title="${m.label}">${typeIcon(it.type, 18)}</span>
+      <span class="item__time">${it.start ? `${it.start}${it.end ? `<small>עד ${it.end}</small>` : ''}` : ''}</span>
       <span class="item__main">
         <span class="item__title">${esc(it.title)}</span>
-        <span class="item__meta">
-          ${timeRange(it) ? `<b>${timeRange(it)}</b>` : ''}
-          ${it.place ? esc(it.place.name) : ''}
-          ${it.to ? ` ← ${esc(it.to.name)}` : ''}
-        </span>
+        ${it.place || it.to ? `<span class="item__meta">${it.place ? esc(it.place.name) : ''}${it.to ? ` ← ${esc(it.to.name)}` : ''}</span>` : ''}
       </span>
       <span class="item__flags">
-        ${it.booked ? '<span class="pill pill--ok">הוזמן</span>' : '<span class="pill">לא הוזמן</span>'}
-        ${unpinned ? '<span class="pill pill--warn">📍?</span>' : ''}
+        ${unpinned ? `<span class="is-warn">${icon('nopin', { size: 16, label: 'אין נעץ' })}</span>` : ''}
+        ${it.type === 'note' ? '' : it.booked
+          ? `<span class="is-ok">${icon('check', { size: 16, label: 'הוזמן' })}</span>`
+          : '<span>לא הוזמן</span>'}
       </span>
     </button>`;
+}
+
+/** A list of events on one line, in `color` (the city's) or a quiet gray. */
+export function routeHtml(items: Item[], color?: string, now?: Item): string {
+  return `<div class="route"${color ? ` style="--route:${color}"` : ''}>${items.map((i) => itemCard(i, { now: i === now })).join('')}</div>`;
 }
 
 export function openItemSheet(trip: Trip, id: string): void {
@@ -39,18 +45,17 @@ export function openItemSheet(trip: Trip, id: string): void {
   const stop = trip.stops.find((s) => s.id === it.stopId);
   openSheet(`
     <div class="detail" style="--c:${m.color}">
-      <div class="detail__type">${m.icon} ${m.label}${stop ? ` · ${esc(stop.name)}` : ''}</div>
+      <div class="detail__type">${typeIcon(it.type, 18)}<span>${m.label}${stop ? `, ${esc(stop.name)}` : ''}</span></div>
       <h2>${esc(it.title)}</h2>
-      <p class="detail__when">${formatDayHe(it.date)}${it.endDate ? ` – ${formatDayHe(it.endDate)}` : ''}
-        ${timeRange(it) ? ` · ${timeRange(it)}` : ''}</p>
+      <p class="detail__when">${formatDayHe(it.date)}${it.endDate ? ` עד ${formatDayHe(it.endDate)}` : ''}${timeRange(it) ? `, ${timeRange(it)}` : ''}</p>
       ${it.confirmation ? `<div class="detail__conf"><span>קוד אישור</span><b dir="ltr">${esc(it.confirmation)}</b></div>` : ''}
       ${it.place ? placeBlock('מיקום', it.place) : ''}
       ${it.to ? placeBlock('יעד', it.to) : ''}
-      ${it.cost ? `<p>💰 ${it.cost.amount.toLocaleString('he-IL')} ${esc(it.cost.currency)} ${it.cost.paid ? '(שולם)' : '(לא שולם)'}</p>` : ''}
+      ${it.cost ? `<p class="detail__cost">${icon('wallet', { size: 18 })}<span class="num">${it.cost.amount.toLocaleString('he-IL')} ${esc(it.cost.currency)}</span><span class="muted">${it.cost.paid ? 'שולם' : 'לא שולם'}</span></p>` : ''}
       ${it.notes ? `<p class="detail__notes">${esc(it.notes)}</p>` : ''}
-      ${it.link ? `<a class="btn" href="${esc(it.link)}" target="_blank" rel="noopener">פתח הזמנה</a>` : ''}
+      ${it.link ? `<a class="btn" href="${esc(it.link)}" target="_blank" rel="noopener">${icon('link', { size: 18 })}פתח הזמנה</a>` : ''}
       ${state.readOnly ? '' : `<div class="row">
-        <button class="btn btn--primary grow" id="item-edit">✏️ ערוך</button>
+        <button class="btn btn--primary grow" id="item-edit">${icon('pencil', { size: 18 })}ערוך</button>
         <button class="btn btn--danger" id="item-del">מחק</button>
       </div>`}
     </div>`, (body) => {
@@ -73,9 +78,9 @@ function placeBlock(label: string, p: NonNullable<Item['place']>): string {
   return `
     <div class="detail__place">
       <div><span>${label}</span><b>${esc(p.name)}</b>${p.address ? `<small>${esc(p.address)}</small>` : ''}
-        ${p.lat == null ? '<small class="warn">אין נעץ מדויק — תקן במסך "טיול"</small>' : p.verified ? '' : '<small class="warn">נעץ לא אומת</small>'}
+        ${p.lat == null ? '<small class="warn">אין נעץ מדויק. אפשר לתקן במסך "טיול"</small>' : p.verified ? '' : '<small class="warn">נעץ לא אומת</small>'}
       </div>
-      <a class="btn btn--primary" href="${navigateUrl(p)}" target="_blank" rel="noopener">נווט</a>
+      <a class="btn btn--primary" href="${navigateUrl(p)}" target="_blank" rel="noopener">${icon('navigate', { size: 18 })}נווט</a>
     </div>`;
 }
 

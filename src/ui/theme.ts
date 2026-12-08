@@ -2,6 +2,8 @@
  * Light / dark theme. Default follows the phone; the topbar button switches
  * and the choice is remembered. Sets <html data-theme> and the status-bar color.
  */
+import { icon } from './icons';
+
 export type Theme = 'light' | 'dark';
 
 const KEY = 'trip-planner.theme';
@@ -17,9 +19,9 @@ export function currentTheme(): Theme {
 function apply(): void {
   const t = currentTheme();
   document.documentElement.dataset.theme = t;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#0a1020' : '#f4f7fb');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#15171a' : '#f4f5f2');
   const btn = document.querySelector('#theme-btn');
-  if (btn) btn.textContent = t === 'dark' ? '☀️' : '🌙';
+  if (btn) btn.innerHTML = icon(t === 'dark' ? 'sun' : 'moon');
   listeners.forEach((fn) => fn(t));
 }
 

@@ -7,6 +7,7 @@
  */
 import { saveTrip, state } from '../app/state';
 import { TYPE_META } from '../domain/colors';
+import { typeIcon } from '../ui/icons';
 import { formatDayHe } from '../domain/dates';
 import { editTripInfo, newTrip, nextStopDates, removeStop, upsertItem, upsertStop, type EditResult } from '../domain/edit';
 import { randomId } from '../domain/quickAdd';
@@ -138,12 +139,12 @@ export function openItemForm(trip: Trip, item: Item | null, date?: string, draft
   const country = () => trip.stops.find((s) => s.id === it.stopId)?.country;
   openSheet(`
     <form class="form" id="f">
-      <h2>${item ? 'עריכה' : `פריט חדש · ${formatDayHe(it.date!)}`}</h2>
+      <h2>${item ? 'עריכה' : `פריט חדש, ${formatDayHe(it.date!)}`}</h2>
       <div class="types" role="radiogroup">
         ${ITEM_TYPES.map((t) => `
           <label class="type-chip" style="--c:${TYPE_META[t].color}">
             <input type="radio" name="type" value="${t}" ${it.type === t ? 'checked' : ''} />
-            <span>${TYPE_META[t].icon} ${TYPE_META[t].label}</span>
+            <span>${typeIcon(t, 16)}${TYPE_META[t].label}</span>
           </label>`).join('')}
       </div>
       <label class="field"><span>כותרת</span><input name="title" value="${esc(it.title ?? '')}" placeholder="למשל: טיסה ללימה" required /></label>

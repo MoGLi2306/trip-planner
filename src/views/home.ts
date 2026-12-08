@@ -12,6 +12,8 @@ import type { Trip } from '../domain/schema';
 import { store } from '../data/store';
 import { library } from '../sync/manager';
 import { esc, onLeave } from '../ui/dom';
+import { icon } from '../ui/icons';
+import { tripLineHtml } from '../ui/tripLine';
 import { openDevicesSheet, openPasteSheet } from './devices';
 import { openTripForm } from './editors';
 
@@ -25,33 +27,25 @@ function status(t: Trip, today: string): string {
 export async function renderHome(root: HTMLElement): Promise<void> {
   const trips = (await store.list()).sort((a, b) => (a.startDate < b.startDate ? -1 : 1));
   const today = localToday();
-  const countries = new Set(trips.flatMap((t) => t.stops.map((s) => s.country)));
-  const days = trips.reduce((n, t) => n + daysBetween(t.startDate, t.endDate) + 1, 0);
-  const stops = trips.reduce((n, t) => n + t.stops.length, 0);
-
   root.innerHTML = `
     <div class="home">
       <div id="home-globe" class="home__globe space"></div>
       <section class="home__panel">
-        <div class="stats">
-          <div><b>${trips.length}</b><span>טיולים</span></div>
-          <div><b>${countries.size}</b><span>מדינות</span></div>
-          <div><b>${stops}</b><span>עצירות</span></div>
-          <div><b>${days}</b><span>ימים</span></div>
-        </div>
-        <div class="row">
-          <button class="btn btn--primary grow" id="new-trip">＋ טיול חדש</button>
-          <button class="btn" id="paste">🔗 יש לי קישור</button>
-          <button class="btn" id="devices" title="המכשירים שלי">${library.linked ? '📱💻 ✔' : '📱💻'}</button>
-        </div>
-        <h3 class="label">הטיולים שלי</h3>
+        <h2 class="label" style="margin-top:0">הטיולים שלי</h2>
+        <div class="trips">
         ${trips.length ? trips.map((t) => `
           <button class="tripcard ${t.id === state.trip?.id ? 'is-on' : ''}" data-trip="${esc(t.id)}">
-            <span class="tripcard__dots">${t.stops.slice(0, 8).map((s) => `<i style="background:${stopColor(t, s)}"></i>`).join('')}</span>
             <b>${esc(t.name)}</b>
-            <small>${formatDayHe(t.startDate)} – ${formatDayHe(t.endDate)}</small>
-            <span class="tripcard__status">${status(t, today)}</span>
-          </button>`).join('') : '<p class="muted">עוד אין טיולים. צור טיול חדש, או פתח קישור שקיבלת מחבר או מהמכשיר השני שלך.</p>'}
+            <small>${formatDayHe(t.startDate)} עד ${formatDayHe(t.endDate)}, ${t.stops.length} ערים</small>
+            ${tripLineHtml(t, { at: today })}
+            <span class="tripcard__status num">${status(t, today)}</span>
+          </button>`).join('') : '<p class="muted" style="padding:16px 0">עוד אין טיולים. צרו טיול חדש, או פתחו קישור שקיבלתם מחבר או מהמכשיר השני שלכם.</p>'}
+        </div>
+        <div class="home__actions row">
+          <button class="btn btn--primary grow" id="new-trip">${icon('plus', { size: 18 })}טיול חדש</button>
+          <button class="btn" id="paste">${icon('link', { size: 18 })}פתח קישור</button>
+          <button class="btn btn--icon" id="devices" aria-label="המכשירים שלי${library.linked ? ' (מחובר)' : ''}" title="המכשירים שלי">${icon('devices', { size: 20 })}</button>
+        </div>
       </section>
     </div>`;
 

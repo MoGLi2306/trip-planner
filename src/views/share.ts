@@ -7,6 +7,7 @@
  */
 import { state } from '../app/state';
 import { esc, toast } from '../ui/dom';
+import { icon } from '../ui/icons';
 import { inviteLink, leaveSharing, startSharing, syncNow } from '../sync/manager';
 import { bindPasteBox, pasteBoxHtml } from './devices';
 
@@ -23,7 +24,7 @@ export function syncStatusText(): string {
   const s = state.share;
   if (!s) return '';
   const st = state.sync;
-  return st.busy ? '⏳ מסנכרן…' : st.error ? `⚠️ ${esc(st.error)}` : `✔ מסונכרן ${ago(s.lastSync)}`;
+  return st.busy ? 'מסנכרן…' : st.error ? `<span class="warn">${esc(st.error)}</span>` : `מסונכרן ${ago(s.lastSync)}`;
 }
 
 export function shareCardHtml(): string {
@@ -45,8 +46,8 @@ export function shareCardHtml(): string {
       <p class="muted" id="share-status">${status}</p>
       ${canInvite ? `
         <div class="invite">
-          <button class="btn" data-invite="view">👁️ קישור לצפייה</button>
-          <button class="btn" data-invite="edit">✏️ קישור לעריכה</button>
+          <button class="btn" data-invite="view">${icon('eye', { size: 18 })}קישור לצפייה</button>
+          <button class="btn" data-invite="edit">${icon('pencil', { size: 18 })}קישור לעריכה</button>
         </div>
         <p class="muted small">מי שמקבל קישור לעריכה יכול לשנות הכל ולשתף הלאה. שלח אותו רק לשותפים לטיול.</p>`
       : '<p class="muted small">אתה רואה את הטיול ומקבל עדכונים, אבל לא יכול לשנות אותו. כדי לערוך, בקש קישור לעריכה.</p>'}

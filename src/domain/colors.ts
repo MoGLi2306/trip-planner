@@ -1,26 +1,25 @@
 import type { ItemType, Stop, Trip } from './schema';
 
-/** One color per item type: the dot/strip on every event, everywhere. */
-export const TYPE_META: Record<ItemType, { label: string; icon: string; color: string }> = {
-  flight: { label: 'טיסה', icon: '✈️', color: '#2563eb' },
-  bus: { label: 'אוטובוס', icon: '🚌', color: '#7c3aed' },
-  transfer: { label: 'הסעה', icon: '🚐', color: '#9333ea' },
-  stay: { label: 'לינה', icon: '🛏️', color: '#0d9488' },
-  activity: { label: 'פעילות', icon: '🥾', color: '#ea580c' },
-  tour: { label: 'סיור', icon: '🧭', color: '#d97706' },
-  food: { label: 'אוכל', icon: '🍽️', color: '#db2777' },
-  note: { label: 'הערה', icon: '📝', color: '#64748b' },
+/** One color per item type: the icon and the calendar dot of every event. */
+export const TYPE_META: Record<ItemType, { label: string; color: string }> = {
+  flight: { label: 'טיסה', color: '#2d5ba6' },
+  bus: { label: 'אוטובוס', color: '#5d4f96' },
+  transfer: { label: 'הסעה', color: '#7a5a9c' },
+  stay: { label: 'לינה', color: '#1f6e5e' },
+  activity: { label: 'פעילות', color: '#bd5a24' },
+  tour: { label: 'סיור', color: '#8d6510' },
+  food: { label: 'אוכל', color: '#a23b5c' },
+  note: { label: 'הערה', color: '#6b7178' },
 };
 
 /**
- * Palette for stops (city bands). Chosen to stay distinct from each other,
- * readable under white text, and different from the type colors above.
+ * Line colors for stops (one per city on the route). Distinct from each
+ * other, readable under white text in both themes.
  */
 const STOP_PALETTE = [
-  '#0f766e', '#b45309', '#1d4ed8', '#be123c', '#4d7c0f',
-  '#7e22ce', '#0369a1', '#a16207', '#15803d', '#c2410c',
+  '#1f6e5e', '#b4532a', '#2d5ba6', '#a23b5c', '#5e7b22',
+  '#0f7a8a', '#946a10', '#6a4c93', '#2f7d4c', '#8a3b2e',
 ];
-
 /** A stop's color: its own if set, else a stable pick from the palette by order. */
 export function stopColor(trip: Trip, stop: Stop): string {
   if (stop.color) return stop.color;

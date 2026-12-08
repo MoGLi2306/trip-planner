@@ -12,6 +12,7 @@ import { parseQuickAdd, randomId } from '../domain/quickAdd';
 import type { Trip } from '../domain/schema';
 import { esc, toast } from '../ui/dom';
 import { itemCard } from '../ui/itemCard';
+import { icon } from '../ui/icons';
 import { openItemForm } from './editors';
 
 const opened = new Set<string>(); // empty runs the user unfolded
@@ -20,17 +21,18 @@ let jumpedToToday = false; // scroll to today once per app start, not after ever
 function dayHtml(trip: Trip, d: string, gaps: Set<string>, canEdit: boolean, today: string): string {
   const stop = stopOn(trip, d);
   const items = itemsOn(trip, d);
+  const arrive = !!stop && stop.from === d;
   return `
-    <section class="dl-day ${d === today ? 'is-today' : ''}" id="day-${d}" style="--c:${stop ? stopColor(trip, stop) : 'var(--line)'}">
+    <section class="dl-day ${d === today ? 'is-today' : ''} ${arrive ? 'is-arrive' : ''}" id="day-${d}" style="--c:${stop ? stopColor(trip, stop) : 'var(--line)'}">
       <header class="dl-day__head">
-        <b>${formatDayLong(d)}</b>
-        <span>יום ${daysBetween(trip.startDate, d) + 1}${stop ? ` · ${esc(stop.name)}` : ''}</span>
+        <div><b>${formatDayLong(d)}</b><span class="num">יום ${daysBetween(trip.startDate, d) + 1}</span></div>
       </header>
-      ${gaps.has(d) ? '<p class="dl-warn">● לא תוכנן מקום לינה ללילה הזה</p>' : ''}
-      ${items.map(itemCard).join('')}
+      ${arrive ? `<h3 class="dl-city">${esc(stop.name)}</h3>` : ''}
+      ${gaps.has(d) ? '<p class="dl-warn">לא תוכנן מקום לינה ללילה הזה</p>' : ''}
+      ${items.map((i) => itemCard(i)).join('')}
       ${canEdit ? `
         <form class="quickadd" data-date="${d}">
-          <span>＋</span>
+          ${icon('plus', { size: 18 })}
           <input name="q" placeholder='הוסיפו, למשל "ארוחת ערב 20:00" או "סיור 9:00 @ מקום"' autocomplete="off" />
           <button type="button" class="quickadd__more" data-full="${d}" aria-label="הוספה עם כל הפרטים">פרטים</button>
         </form>` : ''}
@@ -49,7 +51,7 @@ export function renderDayList(root: HTMLElement, trip: Trip): void {
       const key = `${r.from}|${r.to}`;
       if (opened.has(key)) return eachDay(r.from, r.to).map((d) => dayHtml(trip, d, gaps, canEdit, today)).join('');
       return `<button class="dl-empty" data-run="${key}">
-          <span>${formatRange(r.from, r.to)}</span><small>${r.count} ימים ריקים</small><i>⌄</i>
+          <span>${formatRange(r.from, r.to)}</span><small>${r.count} ימים ריקים. הקישו כדי לפתוח</small>${icon('down', { size: 18 })}
         </button>`;
     })
     .join('');

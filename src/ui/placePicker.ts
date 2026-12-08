@@ -6,13 +6,14 @@
 import type { Place } from '../domain/schema';
 import { geocode } from '../services/geocode';
 import { esc } from './dom';
+import { icon } from './icons';
 
 export function placeFieldHtml(key: string, label: string, place?: Place): string {
   return `
     <label class="field"><span>${label}</span>
       <div class="place" data-place="${key}">
         <input data-pname value="${esc(place?.name ?? '')}" placeholder="שם המקום" autocomplete="off" />
-        <button type="button" class="btn" data-psearch aria-label="חפש במפה">🔍</button>
+        <button type="button" class="btn" data-psearch aria-label="חפש במפה">${icon('search', { size: 18 })}</button>
       </div>
       <small class="place__state" data-pstate>${stateText(place)}</small>
       <ul class="results" data-presults></ul>
@@ -21,8 +22,8 @@ export function placeFieldHtml(key: string, label: string, place?: Place): strin
 
 function stateText(p?: Place): string {
   if (!p?.name) return '';
-  if (p.lat == null) return '📍 בלי נעץ. לחץ 🔍 כדי למצוא את המקום במפה';
-  return p.verified ? `✔ נעץ מאומת${p.address ? `: ${esc(p.address)}` : ''}` : '📍 נעץ לא מאומת. לחץ 🔍 כדי לאשר';
+  if (p.lat == null) return 'בלי נעץ. חפשו כדי למצוא את המקום במפה';
+  return p.verified ? `נעץ מאומת${p.address ? `: ${esc(p.address)}` : ''}` : 'נעץ לא מאומת. חפשו כדי לאשר';
 }
 
 export interface PlacePicker { get(): Place | undefined }

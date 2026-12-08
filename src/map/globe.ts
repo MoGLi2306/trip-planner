@@ -81,7 +81,7 @@ export function createGlobe(container: HTMLElement, basemap: Basemap, opts: { ce
 }
 
 /** Adds (or updates) a dashed route line through the given points. */
-export function setRouteLine(map: maplibregl.Map, coords: [number, number][], color = '#22d3ee'): void {
+export function setRouteLine(map: maplibregl.Map, coords: [number, number][], color = '#f4f5f2'): void {
   const data = { type: 'Feature' as const, properties: {}, geometry: { type: 'LineString' as const, coordinates: coords } };
   const src = map.getSource('route') as maplibregl.GeoJSONSource | undefined;
   if (src) {

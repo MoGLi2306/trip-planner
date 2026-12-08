@@ -18,8 +18,8 @@ export default defineConfig({
         orientation: 'portrait',
         start_url: './',
         scope: './',
-        theme_color: '#0f766e',
-        background_color: '#f8fafc',
+        theme_color: '#f4f5f2',
+        background_color: '#f4f5f2',
         icons: [
           { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' },
         ],
@@ -27,7 +27,7 @@ export default defineConfig({
       workbox: {
         // App shell offline. Map tiles are cached at runtime so places you
         // already looked at stay visible without signal.
-        globPatterns: ['**/*.{js,css,html,svg}'],
+        globPatterns: ['**/*.{js,css,html,svg,woff2}'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         runtimeCaching: [
           {

@@ -12,7 +12,9 @@ import { daysBetween, eachDay, formatDayHe, localToday, monthTitle, weekdayIndex
 import { itemsOn, nightsWithoutStay, stopOn } from '../domain/queries';
 import { ITEM_TYPES, type Trip } from '../domain/schema';
 import { esc } from '../ui/dom';
-import { bindItemClicks, itemCard } from '../ui/itemCard';
+import { bindItemClicks, routeHtml } from '../ui/itemCard';
+import { icon } from '../ui/icons';
+import { tripLineHtml } from '../ui/tripLine';
 import { renderDayList } from './dayList';
 import { openItemForm } from './editors';
 import { state } from '../app/state';
@@ -29,15 +31,7 @@ function renderMonth(root: HTMLElement, trip: Trip): void {
   const gaps = new Set(nightsWithoutStay(trip, days));
   const total = days.length;
 
-  const strip = trip.stops
-    .slice()
-    .sort((a, b) => (a.from < b.from ? -1 : 1))
-    .map((s) => {
-      const w = ((daysBetween(s.from, s.to) + 1) / total) * 100;
-      return `<button class="strip__seg" style="--c:${stopColor(trip, s)};flex-basis:${w}%" data-day="${s.from}" title="${esc(s.name)}">
-        <span>${esc(s.name)}</span></button>`;
-    })
-    .join('');
+  const strip = tripLineHtml(trip, { labels: true });
 
   // group days by month
   const months = new Map<string, string[]>();
@@ -84,13 +78,13 @@ function renderMonth(root: HTMLElement, trip: Trip): void {
   const stop = stopOn(trip, selected);
 
   root.innerHTML = `
-    <div class="strip">${strip}</div>
+    ${strip}
     ${grids}
     <div class="legend">${legend}${gaps.size ? '<span><b class="cal__gap">!</b>לילה בלי לינה</span>' : ''}</div>
-    <section class="agenda" style="--c:${stop ? stopColor(trip, stop) : '#64748b'}">
-      <h3 class="agenda__title">${formatDayHe(selected)}${stop ? ` · ${esc(stop.name)}` : ''}</h3>
-      ${items.length ? items.map(itemCard).join('') : '<p class="empty">יום פנוי</p>'}
-      ${state.readOnly ? '' : '<button class="btn btn--primary" id="agenda-add">＋ הוסף ליום הזה</button>'}
+    <section class="agenda">
+      <h3 class="agenda__title">${formatDayHe(selected)}${stop ? `, ${esc(stop.name)}` : ''}</h3>
+      ${items.length ? routeHtml(items, stop ? stopColor(trip, stop) : undefined) : '<p class="empty">יום פנוי.</p>'}
+      ${state.readOnly ? '' : `<button class="btn btn--primary" id="agenda-add">${icon('plus', { size: 18 })}הוסף ליום הזה</button>`}
     </section>`;
   root.querySelector('#agenda-add')?.addEventListener('click', () => openItemForm(state.trip ?? trip, null, selected ?? undefined));
 
